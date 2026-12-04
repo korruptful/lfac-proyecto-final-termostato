@@ -28,8 +28,37 @@ import ply.lex as lex
 # TODO: llenar con las palabras reservadas acordadas por el equipo
 # Formato:  'TEXTO_EN_FUENTE': 'NOMBRE_DEL_TOKEN'
 reservadas = {
-    # 'SET': 'SET',
-    # ...
+    # ───── Estructura de control ─────
+    'IF': 'IF',
+    'THEN': 'THEN',
+    'ELSE': 'ELSE',
+    'ENDIF': 'ENDIF',
+    'REPEAT': 'REPEAT',
+    'TIMES': 'TIMES',
+    'ENDREPEAT': 'ENDREPEAT',
+    'BEGIN': 'BEGIN',
+    'END': 'END',
+
+    # ───── Operadores lógicos y booleanos ─────
+    'AND': 'AND',
+    'OR': 'OR',
+    'NOT': 'NOT',
+    'TRUE': 'TRUE',
+    'FALSE': 'FALSE',
+
+    # ───── Comandos del dominio (termostato) ─────
+    'SET': 'SET',
+    'SET_TEMP': 'SET_TEMP',
+    'SET_THRESHOLD': 'SET_THRESHOLD',
+    'HEATER_ON': 'HEATER_ON',
+    'HEATER_OFF': 'HEATER_OFF',
+    'COOLER_ON': 'COOLER_ON',
+    'COOLER_OFF': 'COOLER_OFF',
+    'READ_TEMP': 'READ_TEMP',
+    'WAIT': 'WAIT',
+    'ALERT': 'ALERT',
+    'LOG': 'LOG',
+    'SHUTDOWN': 'SHUTDOWN',
 }
 
 
@@ -38,20 +67,49 @@ reservadas = {
 # ───────────────────────────────────────────────────────────────────
 # TODO: agregar los tokens del DSL
 tokens = [
-    # Literales:    'NUMBER', 'STRING', 'ID', ...
-    # Aritméticos:  'PLUS', 'MINUS', ...
-    # Relacionales: 'EQ', 'NEQ', ...
-    # Delimitadores:'SEMICOLON', 'LPAREN', ...
+    # Literales
+    'NUMBER', 'STRING', 'ID',
+
+    # Operadores aritméticos
+    'PLUS', 'MINUS', 'TIMES_OP', 'DIVIDE',
+
+    # Operadores relacionales
+    'EQ', 'NEQ', 'GT', 'LT', 'GTE', 'LTE',
+
+    # Asignación
+    'ASSIGN',
+
+    # Delimitadores
+    'SEMICOLON', 'LPAREN', 'RPAREN',
 ] + list(set(reservadas.values()))
 
 
 # ───────────────────────────────────────────────────────────────────
 # 3. REGLAS SIMPLES (regex en strings)
 # ───────────────────────────────────────────────────────────────────
-# TODO: ejemplo →  t_PLUS = r'\+'
-#
-# Importante: los operadores de 2 caracteres (== != >= <=) deben
-# definirse antes de los de 1 caracter (> < =).
+# TODO: 
+# ───── Operadores aritméticos ─────
+t_PLUS      = r'\+'
+t_MINUS     = r'-'
+t_TIMES_OP  = r'\*'
+t_DIVIDE    = r'/'
+
+# ───── Operadores relacionales ─────
+# IMPORTANTE: los de 2 caracteres deben declararse ANTES que los de 1
+t_EQ        = r'=='
+t_NEQ       = r'!='
+t_GTE       = r'>='
+t_LTE       = r'<='
+t_GT        = r'>'
+t_LT        = r'<'
+
+# ───── Asignación ─────
+t_ASSIGN    = r'='
+
+# ───── Delimitadores ─────
+t_SEMICOLON = r';'
+t_LPAREN    = r'\('
+t_RPAREN    = r'\)'
 
 
 # ───────────────────────────────────────────────────────────────────
@@ -65,30 +123,39 @@ t_ignore = ' \t'
 # ───────────────────────────────────────────────────────────────────
 
 # TODO: comentarios de una línea (# y/o //)
-# def t_COMENTARIO(t):
-#     r'...'
-#     pass  # Se descarta
+# ───── Comentario de una línea con // ─────
+def t_COMENTARIO(t):
+    r'//[^\n]*'
+    pass  # Se descarta, no retorna token
 
 # TODO: cadenas entre comillas
-# def t_STRING(t):
-#     r'...'
-#     return t
+# ───── Cadena entre comillas dobles (sin escapes) ─────
+def t_STRING(t):
+    r'"[^"\n]*"'
+    t.value = t.value[1:-1]  # Quitamos las comillas de los extremos
+    return t
 
 # TODO: números (enteros y decimales)
-# def t_NUMBER(t):
-#     r'...'
-#     return t
+# ───── Número entero o decimal ─────
+def t_NUMBER(t):
+    r'\d+(\.\d+)?'
+    t.value = float(t.value) if '.' in t.value else int(t.value)
+    return t
+
 
 # TODO: identificador — CRÍTICO: consultar diccionario de reservadas
-# def t_ID(t):
-#     r'[A-Za-z_][A-Za-z0-9_]*'
-#     t.type = reservadas.get(t.value, 'ID')
-#     return t
+# ───── Identificador — resuelve palabras reservadas ─────
+def t_ID(t):
+    r'[A-Za-z_][A-Za-z0-9_]*'
+    t.type = reservadas.get(t.value, 'ID')
+    return t
 
 # TODO: contar saltos de línea
-# def t_newline(t):
-#     r'\n+'
-#     t.lexer.lineno += len(t.value)
+# ───── Contar saltos de línea ─────
+def t_newline(t):
+    r'\n+'
+    t.lexer.lineno += len(t.value)
+    # No retorna token, pero sí actualiza el contador de líneas
 
 
 # ───────────────────────────────────────────────────────────────────
@@ -107,16 +174,19 @@ errores_lexicos = []  # Buffer consultable desde main.py
 
 
 def t_error(t):
-    # TODO: calcular columna, formatear mensaje, guardar en errores_lexicos,
-    #       imprimir, y finalmente llamar t.lexer.skip(1)
-    pass
+    col = columna(t.lexer.lexdata, t)
+    mensaje = (f"[Error léxico] Línea {t.lineno}, columna {col}: "
+               f"caracter ilegal '{t.value[0]}'")
+    errores_lexicos.append(mensaje)
+    print(mensaje)
+    t.lexer.skip(1)  
 
 
 # ───────────────────────────────────────────────────────────────────
 # 8. CONSTRUIR EL LEXER
 # ───────────────────────────────────────────────────────────────────
 # TODO: descomentar cuando haya reglas de tokens definidas
-# lexer = lex.lex()
+lexer = lex.lex()
 
 
 # ───────────────────────────────────────────────────────────────────
@@ -129,6 +199,21 @@ if __name__ == '__main__':
         print("Uso: python lexer.py <archivo.dsl>")
         sys.exit(1)
 
-    # TODO: abrir el archivo, pasar su contenido a lexer.input(),
-    #       iterar sobre lexer para imprimir tokens
-    print("TODO: implementar modo prueba del lexer")
+    try:
+        with open(sys.argv[1], 'r', encoding='utf-8') as f:
+            data = f.read()
+    except FileNotFoundError:
+        print(f"Error: no se encontró el archivo '{sys.argv[1]}'")
+        sys.exit(1)
+
+    lexer.input(data)
+    print(f"{'TOKEN':<15} {'VALOR':<25} UBICACIÓN")
+    print('-' * 60)
+    for tok in lexer:
+        col = columna(data, tok)
+        print(f"{tok.type:<15} {str(tok.value):<25} línea {tok.lineno}, col {col}")
+
+    if errores_lexicos:
+        print(f"\n⚠️  Se encontraron {len(errores_lexicos)} errores léxicos.")
+    else:
+        print("\n✅ Sin errores léxicos.")
