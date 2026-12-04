@@ -13,7 +13,7 @@ automático, desarrollado íntegramente con **PLY (Python Lex-Yacc)**.
 
 | # | Nombre | Rol principal | Archivos |
 |---|--------|---------------|----------|
-| 1 | Korruptful | Lexer y Tokens | `codigo/lexer.py` |
+| 1 | Jose Luis Silvera | Lexer y Tokens | `codigo/lexer.py` |
 | 2 | *(por asignar)* | Gramática y Precedencia | `codigo/parser.py` (reglas) |
 | 3 | *(por asignar)* | AST y Recorrido | `codigo/parser.py` (nodos) + `codigo/main.py` |
 | 4 | *(por asignar)* | Validación Semántica | `codigo/semantica.py` |
