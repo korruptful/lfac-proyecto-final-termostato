@@ -23,7 +23,7 @@
 - Las reflexiones individuales se redactan de forma personal, sin IA.
 - No aceptamos ninguna sugerencia de la IA que no podamos explicar en la defensa.
 
-## Integrantes
+## Integrantes (grupo de 4)
 
 | Nombre | Cédula | Firma |
 |--------|--------|-------|
@@ -31,6 +31,5 @@
 | 2. | | |
 | 3. | | |
 | 4. | | |
-| 5. | | |
 
 Fecha: _______________

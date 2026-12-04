@@ -9,15 +9,14 @@ automático, desarrollado íntegramente con **PLY (Python Lex-Yacc)**.
 
 ---
 
-## 👥 Integrantes
+## 👥 Integrantes (grupo de 4)
 
-| # | Nombre | Rol principal | Archivos |
-|---|--------|---------------|----------|
+| # | Nombre | Rol | Archivos |
+|---|--------|-----|----------|
 | 1 | Jose Luis Silvera | Lexer y Tokens | `codigo/lexer.py` |
-| 2 | *(por asignar)* | Gramática y Precedencia | `codigo/parser.py` (reglas) |
-| 3 | *(por asignar)* | AST y Recorrido | `codigo/parser.py` (nodos) + `codigo/main.py` |
-| 4 | *(por asignar)* | Validación Semántica | `codigo/semantica.py` |
-| 5 | *(por asignar)* | Simulación, Pruebas y Bitácora/IA | `pruebas/`, `docs/bitacora_ddr.md` |
+| 2 | *(por asignar)* | Parser + AST | `codigo/parser.py` |
+| 3 | *(por asignar)* | Semántica + Simulación | `codigo/semantica.py` + simulador en `codigo/main.py` |
+| 4 | *(por asignar)* | Pruebas + Bitácora/IA + Wiring | `pruebas/`, `docs/`, pipeline en `codigo/main.py` |
 
 Ver [`ROLES.md`](./ROLES.md) para el detalle de cada rol y el workflow de GitHub.
 
@@ -32,7 +31,7 @@ Ver [`ROLES.md`](./ROLES.md) para el detalle de cada rol y el workflow de GitHub
 ### Instalación
 ```bash
 # Clonar el repo
-git clone https://github.com/<usuario>/lfac-proyecto-final-termostato.git
+git clone https://github.com/korruptful/lfac-proyecto-final-termostato.git
 cd lfac-proyecto-final-termostato
 
 # Instalar dependencias
@@ -69,7 +68,7 @@ El DSL debe cumplir el mínimo que exige el PDF:
 - **Al menos 2 validaciones semánticas** propias del dominio.
 
 La lista final de comandos, operadores y validaciones se acuerda entre los
-5 integrantes y se documenta en `docs/anexos/anexo_C_plan.md`.
+4 integrantes y se documenta en `docs/anexos/anexo_C_plan.md`.
 
 ---
 
@@ -83,9 +82,9 @@ lfac-proyecto-final-termostato/
 ├── .gitignore                       ← ignora __pycache__, parser.out, parsetab.py
 ├── codigo/
 │   ├── lexer.py                     ← Integrante 1
-│   ├── parser.py                    ← Integrantes 2 y 3
-│   ├── semantica.py                 ← Integrante 4
-│   ├── main.py                      ← Integrante 3 (punto de entrada)
+│   ├── parser.py                    ← Integrante 2
+│   ├── semantica.py                 ← Integrante 3
+│   ├── main.py                      ← Integrantes 3 (simulador) y 4 (wiring)
 │   ├── run                          ← script bash wrapper
 │   └── README.md                    ← instrucciones específicas del código
 ├── pruebas/

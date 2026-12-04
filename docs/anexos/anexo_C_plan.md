@@ -75,16 +75,17 @@ IDs correlativos (DDR-01, DDR-02, ...). Cada decisión se registra en el
 momento, no al final. Responsable: Integrante 5 consolida, pero cualquier
 integrante puede añadir entradas.
 
-## 7. Reparto de trabajo y calendario
+## 7. Reparto de trabajo y calendario (grupo de 4)
 
 | Fecha | Quién | Qué |
 |-------|-------|-----|
 | Vie 4 dic PM | Integrante 1 | Lexer base + repo setup |
-| Sáb 5 dic AM | Integrante 2 | Reglas de la gramática y precedencia |
-| Sáb 5 dic AM | Integrante 3 | Clases del AST |
-| Sáb 5 dic PM | Integrante 4 | Validaciones semánticas |
-| Sáb 5 dic PM | Integrante 5 | Primeros 3 programas de prueba + bitácora en curso |
-| Dom 6 dic AM | Todos | Integración + simulación |
-| Dom 6 dic PM | Integrante 5 | Programas inválidos + bitácora final |
+| Vie 4 dic PM | Integrante 4 | Esqueleto de `main.py` + primer programa `.dsl` |
+| Sáb 5 dic AM | Integrante 2 | Clases del AST + reglas de la gramática + precedencia |
+| Sáb 5 dic PM | Integrante 3 | Validaciones semánticas |
+| Sáb 5 dic PM | Integrante 4 | 2 programas válidos más + abrir bitácora |
+| Dom 6 dic AM | Integrante 3 | Simulador completo (Interprete + Termostato) |
+| Dom 6 dic AM | Todos | Integración + fix de bugs |
+| Dom 6 dic PM | Integrante 4 | Programas inválidos + bitácora final |
 | Lun 7 dic AM | Todos | Informe + reflexiones individuales |
 | Lun 7 dic PM | Todos | Video + revisión final + entrega |

@@ -1,10 +1,11 @@
 # 👥 Reparto de roles — DSL Termostato (LFAC 2026)
 
-Como son **5 integrantes** y el PDF propone 6 roles originales, uno lleva **doble rol**:
-su parte técnica + la **Bitácora e IA** (que es el 20% de la nota).
+Somos **4 integrantes**. El PDF propone 6 roles originales; aquí los
+consolidamos en 4 — cada integrante cubre más de un archivo, pero el
+trabajo queda balanceado.
 
-Este documento es la referencia que cada integrante consulta cuando tiene dudas
-sobre qué le toca y cómo se coordina con los demás por GitHub.
+> El rol de **Bitácora e IA** lo asume quien mejor domina el proyecto
+> completo (Integrante 4), combinado con pruebas y el wiring del `main.py`.
 
 ---
 
@@ -17,7 +18,7 @@ sobre qué le toca y cómo se coordina con los demás por GitHub.
    - `"parser: resuelto conflicto shift/reduce en IF/ELSE con %nonassoc"`
    - `"semantica: validación de temperatura fuera de rango"`
 4. 📵 **NUNCA** commitear `parser.out`, `parsetab.py` ni `__pycache__/` — ya están en `.gitignore`.
-5. 🗣️ **Si dos personas van a tocar el mismo archivo** (Integrantes 2 y 3 en `parser.py`), avisar en el grupo de WhatsApp primero.
+5. 🗣️ **Si dos personas van a tocar el mismo archivo** (Integrantes 3 y 4 en `main.py`), avisar en el grupo de WhatsApp primero.
 6. 🛑 **Si algo se rompe en `main`**, avisen de inmediato; cualquiera puede revertir con `git revert <hash>`.
 7. 📦 **Antes de entregar el .zip final**, borrar la carpeta `.git/` del zip. El profe quiere el código, no el historial.
 
@@ -25,7 +26,7 @@ sobre qué le toca y cómo se coordina con los demás por GitHub.
 
 ---
 
-## 🔤 Integrante 1 — Lexer y Tokens ⭐ (Korruptful)
+## 🔤 Integrante 1 — Lexer y Tokens ⭐ (Jose Luis Silvera)
 
 **Archivos propios:** `codigo/lexer.py`
 **Archivos que lee pero no modifica:** ninguno
@@ -34,14 +35,15 @@ sobre qué le toca y cómo se coordina con los demás por GitHub.
 - 📝 Define los tokens del DSL del termostato.
 - 🔍 Escribe las expresiones regulares.
 - 🚨 Pone las palabras reservadas en diccionario (para evitar el bug de que `SET` se detecte como `ID`).
-- 💬 Maneja comentarios (`#` y `//`).
+- 💬 Maneja comentarios (`#` y/o `//`).
 - ❌ Implementa `t_error` con mensaje de línea y columna + `t.lexer.skip(1)`.
+- 📏 Función `columna()` para localizar errores.
 
 ### GitHub workflow
-- 🎯 **Primer commit del repo** después del setup inicial.
+- 🎯 **Primer commit del proyecto** — el lexer debe estar antes de que el parser arranque.
 - 📤 Commit cuando termines cada bloque (tokens → regex → errores → prueba).
 - 📢 **Avisa al Integrante 2** apenas tengas la lista de tokens congelada — él/ella la importa en `parser.py`.
-- 🏷️ Commit sugerido: `"lexer: versión inicial con 10 comandos del termostato + comentarios"`
+- 🏷️ Commit sugerido: `"lexer: versión inicial con N comandos del termostato + comentarios"`
 
 ### En la defensa responde
 - Por qué el orden de palabras reservadas
@@ -53,80 +55,59 @@ sobre qué le toca y cómo se coordina con los demás por GitHub.
 
 ---
 
-## 📐 Integrante 2 — Gramática y Precedencia
+## 📐🌳 Integrante 2 — Parser + AST (doble rol)
 
-**Archivos propios:** `codigo/parser.py` (sección de **reglas** `p_`, precedencia, `p_error`)
+**Archivos propios:** `codigo/parser.py` (completo: reglas, precedencia, nodos del AST, impresor)
 **Archivos que lee:** `codigo/lexer.py` (para importar `tokens`)
 
 ### Qué hace
+**Parte Gramática:**
 - 📜 Diseña la gramática EBNF del lenguaje.
 - ⚙️ Escribe las reglas `p_` en PLY.
 - 🎚️ Declara precedencia con `%left`, `%right`, `%nonassoc`.
 - ⚔️ Resuelve conflictos shift/reduce y reduce/reduce.
-- 🛟 Implementa recuperación de errores.
+- 🛟 Implementa `p_error` con recuperación básica.
+
+**Parte AST:**
+- 🎨 Diseña las clases de nodos (`Asignar`, `Si`, `Repetir`, `BinOp`, etc.) — una por cada construcción de la gramática.
+- 📍 Cada nodo guarda al menos la línea para mensajes de error.
+- 🔗 En cada regla `p_`, devuelve un nodo (`p[0] = Nodo(...)`), nunca tokens crudos.
+- 🖨️ Escribe el impresor indentado del AST para `--debug`.
+- ⭐ Bonus: exportar AST a Graphviz.
 
 ### GitHub workflow
 - ⏸️ **Espera** a que Integrante 1 confirme la lista de tokens antes de empezar fuerte (puedes ir pensando la gramática en papel mientras).
-- 🤝 **Coordina con Integrante 3**: tú escribes reglas → Integrante 3 agrega los `p[0] = NodoXXX(...)` de cada regla. Lo mejor: haces todas las reglas con `pass`, Integrante 3 va llenando los nodos encima.
-- 📤 Commit después de cada bloque (expresiones → sentencias → control de flujo → precedencia).
+- 📤 Commit por bloques: clases de nodos → precedencia → reglas de expresiones → reglas de sentencias → impresor del AST.
+- 📢 **Avisa al Integrante 3** cuando las clases del AST estén listas — él/ella las importa en `semantica.py`.
 - 🏷️ Commits sugeridos:
+  - `"ast: clases base de nodos (Programa, Asignar, Si, Repetir, BinOp)"`
   - `"parser: reglas de expresiones aritméticas y relacionales"`
   - `"parser: resuelto conflicto dangling-else con regla ELSE explícita"`
   - `"parser: recuperación de errores con parser.errok()"`
+  - `"ast: impresor indentado para flag --debug"`
 
 ### En la defensa responde
-- Por qué cada regla está así
+- Por qué cada tipo de nodo existe y qué guarda
 - Cómo se resolvió cada conflicto de PLY
 - Por qué esa precedencia
+- Por qué dos pasadas separadas (semántica + simulación)
 
 ### Pregunta guía asignada
 *"¿Qué decisión de diseño tomarías distinto hoy?"*
 
 ---
 
-## 🌳 Integrante 3 — AST y Recorrido
+## 🧠🌡️ Integrante 3 — Semántica + Simulación (doble rol)
 
 **Archivos propios:**
-- `codigo/parser.py` (sección de **clases de nodos** y acciones `p[0] = ...`)
-- `codigo/main.py` (impresor del AST y wiring general)
+- `codigo/semantica.py` (completo)
+- Clases `Interprete` y `Termostato` dentro de `codigo/main.py`
 
-**Archivos que lee:** `codigo/lexer.py`, `codigo/semantica.py`
-
-### Qué hace
-- 🎨 Diseña las clases de nodos (`Asignar`, `Si`, `Repetir`, `BinOp`, etc.).
-- 📍 Cada nodo guarda al menos la línea.
-- 🔗 Trabaja con Integrante 2 para que cada regla `p_` devuelva un nodo.
-- 🖨️ Escribe el impresor indentado para `--debug`.
-- ⭐ Bonus: exportar AST a Graphviz.
-
-### GitHub workflow
-- 🤝 **Trabajas en el mismo archivo que Integrante 2** (`parser.py`). Dividan así:
-  - Integrante 2 toca la parte de abajo (reglas `p_` y precedencia).
-  - Tú tocas la parte de arriba (clases de nodos) y la asignación `p[0] = Nodo(...)` dentro de cada regla.
-  - **Coordinen**: hagan `git pull` cada 15-20 min cuando trabajen al mismo tiempo.
-- 📤 Commit después de: clases de nodos → impresor del AST → `main.py` wiring.
-- 🏷️ Commits sugeridos:
-  - `"ast: clases base de nodos (Programa, Asignar, Si, Repetir, BinOp)"`
-  - `"ast: impresor indentado para flag --debug"`
-  - `"main: wiring lexer+parser+semántica+simulador"`
-
-### En la defensa responde
-- Por qué cada tipo de nodo existe
-- Por qué dos pasadas separadas (semántica + simulación)
-- Qué guarda cada nodo
-
-### Pregunta guía asignada
-*"¿Qué aprendiste que no habrías aprendido si la IA lo hacía todo?"*
-
----
-
-## 🧠 Integrante 4 — Validación Semántica
-
-**Archivos propios:** `codigo/semantica.py`
 **Archivos que lee:** `codigo/parser.py` (importa las clases de nodos)
 
 ### Qué hace
-- ✅ Implementa **al menos 2 validaciones semánticas** propias del dominio del termostato (el PDF exige 2). Ideas que el equipo puede considerar:
+**Parte Semántica:**
+- ✅ Implementa **al menos 2 validaciones semánticas** propias del dominio del termostato. Ideas que el equipo puede considerar:
   - Uso de variables no declaradas
   - Rango físico de temperatura
   - Comparación entre tipos incompatibles (string vs número)
@@ -137,58 +118,81 @@ sobre qué le toca y cómo se coordina con los demás por GitHub.
 - 📍 Errores con línea.
 - 🔁 Acumula errores (no se cae al primero).
 
+**Parte Simulación:**
+- 🌡️ Programa el estado del termostato (clase `Termostato`) y el intérprete (clase `Interprete`).
+- ✨ Ejecuta cada tipo de nodo del AST (comandos, IF, REPEAT, bloques, expresiones).
+- 📺 Muestra la simulación con texto claro: calentador on/off, temperatura, alertas, logs.
+- 🧮 Evalúa expresiones aritméticas, lógicas y relacionales.
+
 ### GitHub workflow
-- ⏸️ **Espera** a que Integrante 3 tenga las clases de nodos listas (o al menos definidas) antes de empezar.
-- 📤 Commit por cada validación nueva.
+- ⏸️ **Espera** a que Integrante 2 tenga las clases de nodos del AST listas antes de empezar (al menos las firmas).
+- 🤝 **Coordinas con Integrante 4** en `main.py`: tú metes `Interprete` y `Termostato`; él/ella arma el pipeline (abrir archivo, llamar lexer→parser→semántica→simulación).
+- 📤 Commit por cada validación nueva y por cada tipo de nodo del simulador.
 - 🏷️ Commits sugeridos:
   - `"semantica: tabla de símbolos + validación de variable no declarada"`
   - `"semantica: validación de rango físico para SET_TEMP"`
-  - `"semantica: validación de tipos incompatibles en comparaciones"`
+  - `"main: clase Termostato con estados calentador/enfriador"`
+  - `"main: Interprete evalúa expresiones y ejecuta control de flujo"`
 
 ### En la defensa responde
 - Por qué esas validaciones y no otras
 - Cómo la tabla de símbolos conecta con el AST
 - Casos límite probados
+- Cómo se ejecuta el AST (dispatcher visitor, evaluación de expresiones)
 
 ### Pregunta guía asignada
-*"¿En qué momento la IA se equivocó y cómo lo detectaste?"*
+*"¿Qué aprendiste que no habrías aprendido si la IA lo hacía todo?"*
 
 ---
 
-## 🧪 Integrante 5 — Simulación, Pruebas y Bitácora/IA ⭐ (doble rol)
+## 🧪📓 Integrante 4 — Pruebas + Bitácora/IA + Wiring (triple rol) ⭐
 
 **Archivos propios:**
 - `pruebas/validos/*.dsl` (5 programas)
 - `pruebas/invalidos/*.dsl` (5 programas)
 - `docs/bitacora_ddr.md`
 - `docs/declaracion_ia.md`
-- Simulador dentro de `codigo/main.py` (clase `Interprete` y `Termostato`)
+- Función `main()` y el pipeline de `codigo/main.py` (imports, argumento `--debug`, encadenar fases)
 
-**Archivos que lee:** TODO el código, para poder documentarlo
+**Archivos que lee:** TODO el código, para poder documentarlo y probarlo
 
 ### Qué hace
-- 🌡️ Programa la simulación del termostato (estados, respuesta a comandos).
-- ✍️ Escribe 10 programas de prueba (5 válidos + 5 inválidos).
-- 📓 Lleva la Bitácora de Decisiones (DDR) con mínimo 6 entradas.
-- 🤖 Redacta la declaración de uso de IA final.
+**Parte Wiring (main.py):**
+- 🔌 Importa lo que hace falta de `lexer`, `parser` y `semantica`.
+- 🧭 Parsea argumentos de línea (`archivo.dsl`, `--debug`).
+- 📂 Lee el archivo, maneja `FileNotFoundError`.
+- 🔗 Encadena las fases: léxico → sintáctico → semántico → simulación.
+- 🚨 Si hay errores en cualquier fase, los muestra y hace `sys.exit(1)` (NO simula).
+
+**Parte Pruebas:**
+- ✍️ Escribe los **10 programas de prueba** en `.dsl`:
+  - **5 válidos** que cubran expresiones, bloques, `REPEAT`, condicionales, comentarios.
+  - **5 inválidos**: mínimo 1 léxico, 1 sintáctico y 1 semántico (los otros 2 a elección).
+- 🧪 Corre cada prueba y verifica que el mensaje de error salga como se espera.
+
+**Parte Bitácora/IA:**
+- 📓 Lleva la **Bitácora de Decisiones (DDR)** — mínimo 6 entradas con: decisión, alternativas, prompt usado, criterio propio, verificación y revisión honesta ("¿la IA acertó?").
+- 💎 **Incluye mínimo 2 entradas donde la IA se equivocó** — el PDF dice que valen más que 20 prompts exitosos.
+- 🤖 Redacta la **declaración de uso de IA** final (`docs/declaracion_ia.md`).
 
 ### GitHub workflow
-- 🚀 **Puedes empezar en paralelo**: los programas `.dsl` son texto plano; no necesitas esperar a nadie.
+- 🚀 **Puedes empezar en paralelo**: el pipeline de `main.py` y los `.dsl` son texto; no dependes 100% del resto.
 - 📓 **Lleva la bitácora en vivo**: cada vez que otro integrante hace un commit importante, agregas una entrada al DDR.
 - 📤 Commit frecuente en `docs/` y `pruebas/`.
 - 🏷️ Commits sugeridos:
+  - `"main: pipeline lexer→parser→semantica→simulación"`
   - `"pruebas: 5 programas válidos cubriendo todas las estructuras"`
   - `"pruebas: programas inválidos para errores léxicos/sintácticos/semánticos"`
   - `"docs: DDR-04 conflicto shift/reduce IF/ELSE"`
-  - `"main: simulador del termostato con estados de calentador/enfriador"`
 
 ### En la defensa responde
-- Los 10 programas, la simulación, la recuperación de errores
+- Los 10 programas, qué demuestra cada uno
+- Cómo se recupera el analizador de errores
 - La bitácora: por qué cada decisión
 - El uso de IA del grupo
 
 ### Pregunta guía asignada
-*"¿Qué sugerencia de la IA cambiaste o rechazaste, y por qué?"*
+*"¿En qué momento la IA se equivocó y cómo lo detectaste?"*
 
 ---
 
@@ -214,17 +218,18 @@ Cuando la IA les falle, **guárdenlo** y pónganlo en el DDR como entrada separa
 
 ---
 
-## 📅 Calendario del equipo
+## 📅 Calendario del equipo (4 integrantes)
 
 | Fecha | Quién | Qué | Commit esperado |
 |-------|-------|-----|-----------------|
-| Vie 4 dic PM | Integrante 1 | Lexer base + repo setup | `"setup: estructura del repo"` + `"lexer: versión inicial"` |
-| Sáb 5 dic AM | Integrante 2 | Reglas gramaticales | `"parser: gramática completa"` |
-| Sáb 5 dic AM | Integrante 3 | Clases AST + impresor | `"ast: nodos + impresor --debug"` |
-| Sáb 5 dic PM | Integrante 4 | Validaciones semánticas | `"semantica: 4 validaciones"` |
-| Sáb 5 dic PM | Integrante 5 | 3 programas válidos + abrir bitácora | `"pruebas: primeros programas"` |
+| Vie 4 dic PM | Integrante 1 | Lexer base | `"lexer: versión inicial con tokens y errores"` |
+| Vie 4 dic PM | Integrante 4 | Esqueleto de `main.py` + primer programa `.dsl` | `"main: pipeline esqueleto"` + `"pruebas: 01_basico.dsl"` |
+| Sáb 5 dic AM | Integrante 2 | Clases AST + reglas gramaticales | `"parser: gramática + nodos AST"` |
+| Sáb 5 dic PM | Integrante 3 | Validaciones semánticas | `"semantica: 2+ validaciones del dominio"` |
+| Sáb 5 dic PM | Integrante 4 | 2 programas válidos más + abrir bitácora | `"pruebas: más programas"` + `"docs: primeras entradas DDR"` |
+| Dom 6 dic AM | Integrante 3 | Simulador completo | `"main: Interprete + Termostato"` |
 | Dom 6 dic AM | Todos | Integración + fix de bugs | varios |
-| Dom 6 dic PM | Integrante 5 | 5 inválidos + simulación + bitácora | `"docs: bitácora final"` |
+| Dom 6 dic PM | Integrante 4 | 5 inválidos + bitácora final | `"docs: bitácora completa (6+ entradas)"` |
 | Lun 7 dic AM | Todos | Informe + reflexiones individuales | `"docs: informe técnico"` |
 | Lun 7 dic PM | Todos | Video + entrega (23:59) | `"release: entrega final"` |
 
@@ -234,4 +239,4 @@ Cuando la IA les falle, **guárdenlo** y pónganlo en el DDR como entrada separa
 
 Cada integrante defiende SU parte, pero también responde **UNA pregunta cruzada** elegida por el profe. **Todos deben saber lo que hacen los demás, al menos a alto nivel.**
 
-El viernes 6 dic PM hacemos una **pre-defensa interna** de 20 min donde cada quien le explica a los demás su parte. Si alguien no puede explicarla, ahí lo detectamos antes de la defensa real.
+El domingo 6 dic PM hacemos una **pre-defensa interna** de 20 min donde cada quien le explica a los demás su parte. Si alguien no puede explicarla, ahí lo detectamos antes de la defensa real.
