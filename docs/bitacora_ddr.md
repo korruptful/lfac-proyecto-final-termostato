@@ -61,6 +61,69 @@
 ### DDR-07 · Validaciones semánticas elegidas
 ...
 
+### DDR-10 · Wiring defensivo del pipeline en `main.py`
+- **Fecha:** 2026-12-04
+- **Responsable:** Integrante 4 (Edward Liu)
+- **Decisión:** Los módulos `parser` y `semantica` se importan dentro de
+  bloques `try/except` y su disponibilidad se marca con los flags
+  `_PARSER_LISTO` y `_SEMANTICA_LISTA`. Si el objeto `parser.parser` o la
+  clase `AnalizadorSemantico` todavía no existen, el pipeline imprime un
+  aviso claro (`"⚠️ Parser aún no implementado"`) y hace `sys.exit(1)`.
+- **Alternativas consideradas:**
+    1. Dejar el `import` directo y que el programa reviente con `ImportError`
+       hasta que los otros dos integrantes terminen.
+    2. Comentar las fases 2 y 3 del pipeline y descomentar cuando estén listas.
+    3. Importación defensiva con flags (elegida).
+- **Uso de IA:** Ninguno — es una decisión de integración interna.
+- **Criterio de decisión:** El calendario del grupo es paralelo
+  (ROLES.md, calendario sáb 5 dic). Si el pipeline se cae por un
+  `ImportError` mientras Abdullah o Chen aún no han commiteado nada, nadie
+  puede probar sus propios programas `.dsl` contra el lexer. La opción (3)
+  permite que las pruebas válidas e inválidas léxicas se sigan ejecutando
+  aunque los otros módulos sean esqueletos.
+- **Verificación:** Se corrió `python3 main.py` con: (a) sin argumentos,
+  (b) archivo inexistente, (c) programa válido, (d) programa con error
+  léxico, (e) `--debug` sobre programa válido. Los 5 casos devolvieron el
+  exit code esperado (1 en todos los de error, mensajes correctos).
+- **Revisión:** cuando Abdullah suba `parser = yacc.yacc()`, el flag se
+  activa automáticamente y la fase 2 arranca sin tocar `main.py`.
+  Si `parser.parse()` lanza una excepción no controlada, hoy escalaría.
+  **TODO:** envolver la llamada en try/except cuando el parser esté estable.
+
+### DDR-11 · Estrategia de los 10 programas de prueba
+- **Fecha:** 2026-12-04
+- **Responsable:** Integrante 4 (Edward Liu)
+- **Decisión:** Se usan dos carpetas (`pruebas/validos/`, `pruebas/invalidos/`)
+  con numeración `NN_<categoria>_<descripcion>.dsl`. En los inválidos el
+  prefijo de categoría (`lex_`, `sint_`, `sem_`) indica la fase donde
+  debe fallar, para poder correr el pipeline en modo regresión y
+  verificar que cada error salga en la fase correcta.
+  **Cobertura mínima garantizada:**
+    - Válidos: expresiones aritméticas con precedencia, IF/THEN/ELSE con
+      AND/OR/NOT, REPEAT/TIMES/ENDREPEAT, BEGIN/END anidado, comentarios,
+      los 3 tipos de literales (number, string, bool).
+    - Inválidos: 2 léxicos (caracter ilegal, string sin cerrar),
+      1 sintáctico (IF sin ENDIF), 2 semánticos (variable no declarada,
+      rango físico fuera de dominio + REPEAT/WAIT negativos).
+- **Alternativas consideradas:**
+    1. 1 solo archivo gigante por categoría.
+    2. 10 archivos atómicos numerados (elegida).
+    3. Un framework de pruebas tipo pytest con `subprocess.run`.
+- **Criterio de decisión:** El PDF pide 5+5 programas explícitos para la
+  defensa; la numeración y el prefijo permiten citarlos uno a uno en la
+  sección 6.4.9 del informe técnico sin ambigüedad. Un framework pytest
+  sería overkill para 3 días.
+- **Verificación:** Los 5 válidos pasan el lexer sin errores léxicos
+  (verificado con `python3 main.py pruebas/validos/*.dsl`). Los 3
+  inválidos léxicos reportan el error en la línea/columna correcta.
+  Los 3 inválidos sintácticos/semánticos tokenizan limpio y quedarán
+  bloqueados en su fase correspondiente cuando el parser y la semántica
+  estén listos.
+- **Revisión:** falta un sexto caso inválido sintáctico si Abdullah
+  decide que vale la pena probar también "expresión mal formada"
+  (operador doble, paréntesis sin cerrar). Esperar a que el parser esté
+  commiteado antes de añadirlo.
+
 ---
 
 ## Decisiones donde la IA se equivocó (mínimo 2)
@@ -73,3 +136,10 @@
 
 ### DDR-IA-02 · <título>
 ...
+
+### DDR-IA-03 · <reservada>
+- **Nota del Integrante 4:** entrada reservada para documentar la primera
+  falla real de IA que detecte durante el wiring o la escritura de pruebas.
+  Candidatos típicos: una propuesta de pipeline sin reset de
+  `errores_lexicos` entre corridas, o un `.dsl` que la IA proponga como
+  "válido" y que en realidad usa tokens inexistentes.
