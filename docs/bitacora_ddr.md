@@ -139,9 +139,44 @@
 ### DDR-IA-02 · <título>
 ...
 
-### DDR-IA-03 · <reservada>
-- **Nota del Integrante 4:** entrada reservada para documentar la primera
-  falla real de IA que detecte durante el wiring o la escritura de pruebas.
-  Candidatos típicos: una propuesta de pipeline sin reset de
-  `errores_lexicos` entre corridas, o un `.dsl` que la IA proponga como
-  "válido" y que en realidad usa tokens inexistentes.
+### DDR-IA-03 · Validación de rango con dominio demasiado estrecho
+- **Fecha:** 2026-12-04
+- **Responsable:** Integrante 4 (Edward Liu)
+- **Qué propuso la IA:** Durante el ejercicio B.3 del Anexo B se le
+  solicitó a la IA una función en Python para validar semánticamente el
+  argumento del comando `SET_TEMP`. La propuesta recibida validaba
+  correctamente el tipo (incluyendo el caso tramposo de `bool` en
+  Python) e incluía línea en el mensaje de error, pero fijaba el rango
+  aceptable en 5 °C a 35 °C.
+- **Por qué estaba mal:** El rango 5-35 °C corresponde a temperaturas
+  de confort humano, no al dominio de un termostato real. Rechaza
+  usos legítimos como ajustar una nevera a 2 °C o un congelador a
+  -18 °C, y es incompatible con los programas de prueba que el equipo
+  ya había escrito (p. ej. `05_sem_temp_fuera_de_rango.dsl` usa
+  `SET_TEMP 500` como caso límite, pero la misma función también
+  descartaría un `SET_TEMP 2` perfectamente válido). Además, la
+  función no consulta la tabla de símbolos: si recibe un identificador
+  no declarado emite un mensaje engañoso sobre el tipo ("debe ser
+  numérica") en lugar de reportar la variable no declarada.
+- **Cómo lo detectamos:** Se ejecutó la función tal cual la propuso
+  la IA con tres entradas de prueba: `validar_temperatura(2, 3)`
+  (nevera legítima), `validar_temperatura("objetivo", 7)` (variable
+  no declarada) y `validar_temperatura(500, 10)` (control de rango
+  evidente). Las dos primeras salidas confirmaron las fallas: el 2 °C
+  fue rechazado como "fuera de rango" y el nombre de la variable
+  disparó un mensaje sobre tipo que no correspondía al problema real.
+  La ejecución completa se documenta en el Anexo B (Figura B.4).
+- **Corrección aplicada:** El `AnalizadorSemantico` del proyecto
+  adopta un rango físico más amplio y justificable (−50 °C a 100 °C,
+  que cubre refrigeración industrial y aplicaciones domésticas) y
+  separa la validación de rango de la validación de variable no
+  declarada, cada una con su propio mensaje de error. Además, el
+  analizador no se detiene al primer error: acumula todos los errores
+  del AST y los reporta juntos antes de hacer `sys.exit(1)`, lo que
+  se verifica con `pruebas/invalidos/05_sem_temp_fuera_de_rango.dsl`
+  (tres errores semánticos reportados en una sola corrida).
+- **Lección durable:** La IA produce código que "parece seguro" y que
+  funciona para el caso evidente, pero no conoce el dominio físico del
+  problema. Toda validación semántica sugerida por IA debe acompañarse
+  de un programa de prueba que la rompa; si no existe un contraejemplo
+  concreto, la validación se considera incompleta.
