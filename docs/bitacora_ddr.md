@@ -113,16 +113,18 @@
   defensa; la numeración y el prefijo permiten citarlos uno a uno en la
   sección 6.4.9 del informe técnico sin ambigüedad. Un framework pytest
   sería overkill para 3 días.
-- **Verificación:** Los 5 válidos pasan el lexer sin errores léxicos
-  (verificado con `python3 main.py pruebas/validos/*.dsl`). Los 3
-  inválidos léxicos reportan el error en la línea/columna correcta.
-  Los 3 inválidos sintácticos/semánticos tokenizan limpio y quedarán
-  bloqueados en su fase correspondiente cuando el parser y la semántica
-  estén listos.
-- **Revisión:** falta un sexto caso inválido sintáctico si Abdullah
-  decide que vale la pena probar también "expresión mal formada"
-  (operador doble, paréntesis sin cerrar). Esperar a que el parser esté
-  commiteado antes de añadirlo.
+- **Verificación:** Los 5 válidos pasan el pipeline completo (lexer →
+  parser → semántica → simulación) sin errores, verificado con
+  `python3 main.py pruebas/validos/*.dsl --debug` tras integrar el
+  parser y la semántica. Los 2 inválidos léxicos reportan el error en
+  la línea/columna correcta. El inválido sintáctico aborta en la fase 2
+  con mensaje descriptivo. Los 2 inválidos semánticos acumulan los
+  errores y los reportan juntos antes de hacer `sys.exit(1)`.
+- **Revisión:** la convención 5 válidos + 5 inválidos deja exactamente
+  los diez programas que exige el PDF. Los archivos `00_test_lexer*`
+  que existían durante el desarrollo del lexer se eliminaron del repo
+  por ser redundantes con el `01_asignacion_y_comandos.dsl` y el
+  `01_lex_caracter_ilegal.dsl`.
 
 ---
 
