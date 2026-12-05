@@ -14,9 +14,9 @@ automático, desarrollado íntegramente con **PLY (Python Lex-Yacc)**.
 | # | Nombre | Rol | Archivos |
 |---|--------|-----|----------|
 | 1 | Jose Luis Silvera | Lexer y Tokens | `codigo/lexer.py` |
-| 2 | *(por asignar)* | Parser + AST | `codigo/parser.py` |
-| 3 | *(por asignar)* | Semántica + Simulación | `codigo/semantica.py` + simulador en `codigo/main.py` |
-| 4 | *(por asignar)* | Pruebas + Bitácora/IA + Wiring | `pruebas/`, `docs/`, pipeline en `codigo/main.py` |
+| 2 | Abdullah Patel | Parser + AST | `codigo/parser.py` |
+| 3 | Jorge Chen | Semántica + Simulación | `codigo/semantica.py` + simulador en `codigo/main.py` |
+| 4 | Edward Liu | Pruebas + Bitácora/IA + Wiring | `pruebas/`, `docs/`, pipeline en `codigo/main.py` |
 
 Ver [`ROLES.md`](./ROLES.md) para el detalle de cada rol y el workflow de GitHub.
 

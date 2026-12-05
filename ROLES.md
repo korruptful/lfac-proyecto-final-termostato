@@ -55,7 +55,7 @@ trabajo queda balanceado.
 
 ---
 
-## 📐🌳 Integrante 2 — Parser + AST (doble rol)
+## 📐🌳 Integrante 2 — Parser + AST (Abdullah Patel)
 
 **Archivos propios:** `codigo/parser.py` (completo: reglas, precedencia, nodos del AST, impresor)
 **Archivos que lee:** `codigo/lexer.py` (para importar `tokens`)
@@ -97,7 +97,7 @@ trabajo queda balanceado.
 
 ---
 
-## 🧠🌡️ Integrante 3 — Semántica + Simulación (doble rol)
+## 🧠🌡️ Integrante 3 — Semántica + Simulación (Jorge Chen)
 
 **Archivos propios:**
 - `codigo/semantica.py` (completo)
@@ -145,7 +145,7 @@ trabajo queda balanceado.
 
 ---
 
-## 🧪📓 Integrante 4 — Pruebas + Bitácora/IA + Wiring (triple rol) ⭐
+## 🧪📓 Integrante 4 — Pruebas + Bitácora/IA + Wiring (Edward Liu) ⭐
 
 **Archivos propios:**
 - `pruebas/validos/*.dsl` (5 programas)
