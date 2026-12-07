@@ -7,10 +7,10 @@ quiere cambiar la suya).
 
 | Archivo | Integrante | Rol | Pregunta asignada |
 |---------|------------|-----|-------------------|
-| `integrante1_jose_luis_silvera.md` | Jose Luis Silvera | Lexer y Tokens | 1. ¿Qué prompts funcionaron y cuáles no? |
-| `integrante2.md` | <nombre> | Parser + AST | 5. ¿Qué decisión de diseño tomarías distinto hoy? |
-| `integrante3.md` | <nombre> | Semántica + Simulación | 4. ¿Qué aprendiste que no habrías aprendido si la IA lo hacía todo? |
-| `integrante4.md` | <nombre> | Pruebas + Bitácora/IA + Wiring | 2. ¿En qué momento la IA se equivocó y cómo lo detectaste? |
+| `integrante1.md` | Jose Luis Silvera | Lexer y Tokens | 1. ¿Qué prompts funcionaron y cuáles no? |
+| `integrante2.md` | Abdullah Patel | Parser + AST | 5. ¿Qué decisión de diseño tomarías distinto hoy? |
+| `integrante3.md` | Jorge Chen | Semántica + Simulación | 4. ¿Qué aprendiste que no habrías aprendido si la IA lo hacía todo? |
+| `integrante4.md` | Edward Liu | Pruebas + Bitácora/IA + Wiring | 2. ¿En qué momento la IA se equivocó y cómo lo detectaste? |
 
 ## Preguntas de reserva (por si alguien quiere cambiar)
 - 3. ¿Qué sugerencia de la IA cambiaste o rechazaste, y por qué?
