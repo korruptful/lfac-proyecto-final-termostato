@@ -1,4 +1,4 @@
-# 🤖 Declaración de Uso de IA
+# Declaración de Uso de IA
 
 **Proyecto Final LFAC 2026** · Grupo 1IL-143 · DSL Termostato
 
