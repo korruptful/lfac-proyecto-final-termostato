@@ -1,0 +1,11 @@
+Video de presentación del Proyecto Final — DSL del Termostato
+Grupo 1IL-143 · LFAC 2026 · Universidad Tecnológica de Panamá
+
+Enlace al video (Google Drive, acceso con el link):
+https://drive.google.com/drive/folders/14hfkONqDmY6q82Bf_hSMmIU_Hbnl6H6U?usp=sharing
+
+Integrantes:
+- Jose Luis Silvera (Lexer y Tokens)
+- Abdullah Patel (Parser + AST)
+- Jorge Chen (Semántica + Simulación)
+- Edward Liu (Pruebas + Bitácora + Wiring)
